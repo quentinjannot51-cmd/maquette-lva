@@ -75,10 +75,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <button id="t-facade" role="tab" aria-selected="false">Façade et toiture</button>
     </div>
     <div class="group" id="g-maison" role="group" aria-label="Niveaux">
-      <button id="b-rdc" aria-pressed="true">Rez-de-chaussée</button>
-      <button id="b-etage" aria-pressed="true">Étage</button>
+      <button id="b-rdc" aria-pressed="true">Pièces</button>
       <button id="b-toit" aria-pressed="false">Toiture terrasse</button>
-      <button id="b-eclate" aria-pressed="false">Vue éclatée</button>
     </div>
     <div class="group" role="group" aria-label="Affichage">
       <button id="b-labels" aria-pressed="true">Étiquettes</button>
@@ -103,8 +101,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <div class="hint">Murs coupés à 1,3 m pour lire l'intérieur. Glisser pour tourner.</div>
   </div>
   <div class="legend" id="legend-facade" aria-label="Légende" hidden>
-    <div class="k"><span class="sw" style="background:#b98b5a"></span>Bardage bois vertical (RDC, extension)</div>
-    <div class="k"><span class="sw" style="background:#4a4f55"></span>Container acier ondulé peint (étage)</div>
+    <div class="k"><span class="sw" style="background:#b98b5a"></span>Bardage bois vertical</div>
+    <div class="k"><span class="sw" style="background:#4a4f55"></span>Acier ondulé peint (modules des studios)</div>
     <div class="k"><span class="sw" style="background:#7fa86a"></span>Toiture terrasse végétalisée</div>
     <div class="k"><span class="sw" style="background:#1e2a4a"></span>Panneaux photovoltaïques</div>
     <div class="k"><span class="sw" style="background:#a8d4f0"></span>Menuiseries vitrées</div>
@@ -138,32 +136,31 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   }
   const themeColor = (name, fb) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
 
-  /* ---------- Scene 1: the house ---------- */
-  const S = 0.0225, X0 = 24, Z0 = 60, H = 2.6;
+  /* ---------- Scene 1: the house, de plain-pied (coordonnées en mètres) ---------- */
+  const S = 1, H = 2.6;
   const C = { ch: 0x8fb3e8, col: 0xe9c27a, san: 0x9fd3c7, circ: 0xc9c3b6, eq: 0xb79be0, sport: 0xe8a0b4 };
+  // [label, x, z, largeur, profondeur, couleur, volumes intérieurs [label, x, z, l, p, couleur], hauteur]
   const rdc = [
-    ['Salon 24 m²', 24, 60, 260, 180, C.col], ['Salle à manger 18 m²', 284, 60, 200, 180, C.col], ['Cuisine 13 m²', 484, 60, 140, 180, C.col],
-    ['Buanderie 5 m²', 624, 60, 112, 90, C.circ], ['Local technique 5 m²', 624, 150, 112, 90, C.circ],
-    ['Hall et dégagement 20 m²', 24, 240, 712, 60, C.circ],
-    ['Bureau équipe 13 m²', 24, 300, 140, 180, C.eq], ['Chambre d’apaisement 13 m²', 164, 300, 140, 180, C.eq],
-    ['Chambre 1 PMR 20 m² dont SdE', 304, 300, 220, 180, C.ch, [['SdE PMR', 448, 306, 70, 64, C.san]]],
-    ['WC PMR 6 m²', 524, 300, 72, 180, C.san], ['Salle d’activités 13 m²', 596, 300, 140, 180, C.col],
-    ['Extension salle de sport 30 m² (10 pers.)', 476, 486, 260, 230, C.sport, [], 3.0]
+    ['Salon 24 m²', 0, 0, 4.4, 5.5, C.col], ['Salle à manger 18 m²', 4.4, 0, 3.3, 5.5, C.col], ['Cuisine 13 m²', 7.7, 0, 2.4, 5.5, C.col],
+    ['Buanderie 4 m²', 10.1, 0, 1.4, 2.75, C.circ], ['Technique 4 m²', 10.1, 2.75, 1.4, 2.75, C.circ],
+    ['Hall et dégagement 17 m²', 0, 5.5, 11.5, 1.5, C.circ],
+    ['Bureau équipe 12 m²', 0, 7, 2.3, 5.19, C.eq], ['Chambre d\u2019apaisement 12 m²', 2.3, 7, 2.3, 5.19, C.eq],
+    ['Salle d\u2019activités 12 m²', 4.6, 7, 2.3, 5.19, C.col], ['WC PMR 4 m²', 6.9, 7, 0.8, 5.19, C.san],
+    ['Chambre 1 PMR 20 m² dont SdE', 7.7, 7, 3.8, 5.19, C.ch, [['SdE PMR', 10.3, 7.1, 1.1, 1.0, C.san]]],
+    ['Studio autonome A · 22 m²', 11.5, 0, 4.0, 5.5, C.ch, [['Kitchenette', 11.6, 0.1, 1.5, 0.9, C.col], ['SdE + WC', 14.5, 0.1, 0.95, 0.9, C.san]]],
+    ['Studio autonome B · 22 m²', 15.5, 0, 4.0, 5.5, C.ch, [['Kitchenette', 15.6, 0.1, 1.5, 0.9, C.col], ['SdE + WC', 18.5, 0.1, 0.95, 0.9, C.san]]],
+    ['Studio permanent de nuit 15 m²', 19.5, 0, 2.7, 5.5, C.eq, [['SdE', 21.3, 0.1, 0.85, 0.9, C.san]]],
+    ['Lingerie et rangement 11 m²', 22.2, 0, 2.1, 5.5, C.circ],
+    ['Dégagement nuit 19 m²', 11.5, 5.5, 12.8, 1.5, C.circ],
+    ['Chambre 2 · 14 m² + SdE', 11.5, 7, 2.7, 5.19, C.ch, [['SdE', 13.3, 7.1, 0.85, 0.9, C.san]]],
+    ['Chambre 3 · 14 m² + SdE', 14.2, 7, 2.7, 5.19, C.ch, [['SdE', 16.0, 7.1, 0.85, 0.9, C.san]]],
+    ['Chambre 4 · 14 m² + SdE', 16.9, 7, 2.7, 5.19, C.ch, [['SdE', 18.7, 7.1, 0.85, 0.9, C.san]]],
+    ['Chambre 5 · 14 m² + SdE', 19.6, 7, 2.7, 5.19, C.ch, [['SdE', 21.4, 7.1, 0.85, 0.9, C.san]]],
+    ['Espace étude 10 m²', 22.3, 7, 2.0, 5.19, C.col],
+    ['Extension salle de sport 30 m² (10 pers.)', 4.6, 12.19, 5.85, 5.15, C.sport, [], 3.0]
   ];
-  const etage = [
-    ['Chambre 2 · 14 m² + SdE', 24, 60, 150, 180, C.ch, [['SdE', 114, 66, 54, 56, C.san]]],
-    ['Chambre 3 · 14 m² + SdE', 174, 60, 150, 180, C.ch, [['SdE', 264, 66, 54, 56, C.san]]],
-    ['Chambre 4 · 14 m² + SdE', 324, 60, 150, 180, C.ch, [['SdE', 414, 66, 54, 56, C.san]]],
-    ['Chambre 5 · 14 m² + SdE', 474, 60, 150, 180, C.ch, [['SdE', 564, 66, 54, 56, C.san]]],
-    ['Espace étude 10 m²', 624, 60, 112, 180, C.col],
-    ['Dégagement 20 m²', 24, 240, 712, 60, C.circ],
-    ['Studio autonome A · 22 m²', 24, 300, 240, 180, C.ch, [['Kitchenette', 30, 306, 92, 56, C.col], ['SdE + WC', 198, 306, 60, 56, C.san]]],
-    ['Studio autonome B · 22 m²', 264, 300, 240, 180, C.ch, [['Kitchenette', 270, 306, 92, 56, C.col], ['SdE + WC', 438, 306, 60, 56, C.san]]],
-    ['Studio permanent de nuit 14 m²', 504, 300, 160, 180, C.eq, [['SdE', 604, 306, 54, 56, C.san]]],
-    ['Linge 6 m²', 664, 300, 72, 180, C.circ]
-  ];
-  const W = 712 * S, D = 420 * S;
-  const cx = (X0 + 356) * S, cz = (Z0 + 210) * S;
+  const W = 24.3, D = 12.19;
+  const cx = W / 2, cz = D / 2;
 
   function floorGroup(rooms) {
     const g = new THREE.Group();
@@ -182,20 +179,19 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       const rh = hh || H;
       const mesh = box(x, z, w, d, rh, col, 0.5);
       if (hh) { const s = new THREE.Mesh(new THREE.BoxGeometry(w * S + 0.3, 0.2, d * S + 0.3), new THREE.MeshLambertMaterial({ color: 0xa8a39a })); s.position.set(mesh.position.x, -0.1, mesh.position.z); g.add(s); }
-      const lb = label(name); lb.position.set(mesh.position.x, rh + 0.25, mesh.position.z); labels.add(lb);
+      const lb = label(name, w < 1.2 ? 0.3 : 0.45); lb.position.set(mesh.position.x, rh + 0.25, mesh.position.z); labels.add(lb);
       (inner || []).forEach(i => {
         const m = box(i[1], i[2], i[3], i[4], H - 0.3, i[5], 0.8);
-        const il = label(i[0], 0.32); il.position.set(m.position.x, H - 0.1, m.position.z); labels.add(il);
+        const il = label(i[0], 0.28); il.position.set(m.position.x, H - 0.1, m.position.z); labels.add(il);
       });
     });
     g.add(labels); return g;
   }
 
   const house = new THREE.Scene();
-  const gRdc = floorGroup(rdc), gEtage = floorGroup(etage);
-  gEtage.position.y = H + 0.3;
-  house.add(gRdc, gEtage);
-  // Toiture terrasse : dalle, acrotère périphérique, substrat végétalisé.
+  const gRdc = floorGroup(rdc);
+  house.add(gRdc);
+  // Toiture terrasse : dalle, acrotère périphérique, substrat végétalisé ; même chose sur l'extension.
   const roof = new THREE.Group();
   function flatRoof(g, x, z, w, d, lift) {
     const slab = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.3, d + 0.4), new THREE.MeshLambertMaterial({ color: 0x8c8780 }));
@@ -207,13 +203,15 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       const m = new THREE.Mesh(new THREE.BoxGeometry(a[2], 0.6, a[3]), edgeM); m.position.set(a[0] + a[2] / 2, lift + 0.6, a[1] + a[3] / 2); g.add(m);
     });
   }
-  flatRoof(roof, X0 * S, Z0 * S, W, D, 0);
+  flatRoof(roof, 0, 0, W, D, 0);
+  flatRoof(roof, 4.6, 12.19, 5.85, 5.15, 0.4);
+  roof.position.y = H + 0.15;
   roof.visible = false; house.add(roof);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshLambertMaterial({ color: 0xcfd9c3 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshLambertMaterial({ color: 0xcfd9c3 }));
   ground.rotation.x = -Math.PI / 2; ground.position.set(cx, -0.21, cz); house.add(ground);
-  const garden = new THREE.Mesh(new THREE.PlaneGeometry(432 * S, 6), new THREE.MeshLambertMaterial({ color: 0x9ec28f }));
-  garden.rotation.x = -Math.PI / 2; garden.position.set((X0 + 216) * S, -0.19, (Z0 + 420) * S + 3.2); house.add(garden);
-  const gl = label('Terrasse et jardin clos'); gl.position.set(garden.position.x, 0.4, garden.position.z); house.add(gl);
+  const garden = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.3, 7), new THREE.MeshLambertMaterial({ color: 0x9ec28f }));
+  garden.rotation.x = -Math.PI / 2; garden.position.set(cx, -0.19, D + 3.5); house.add(garden);
+  const gl = label('Terrasse et jardin clos, côté sud'); gl.position.set(16, 0.4, D + 2.5); house.add(gl);
   lit(house);
 
   /* ---------- Scenes 2 and 3: interiors ---------- */
@@ -306,7 +304,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   function facadeScene() {
     const scene = new THREE.Scene(); lit(scene);
     const labels = new THREE.Group(); labels.name = 'labels'; scene.add(labels);
-    const L = 12.19, Wm = 2.43, Hm = 2.89, N = 5, BD = N * Wm; // 5 containers 40' HC par niveau
+    const L = 12.19, Wm = 2.43, Hm = 2.89, N = 10, BD = N * Wm; // 10 containers 40' HC côte à côte, de plain-pied
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x2b2f34 });
     function skin(base, kind, w, d) {
       const side = stripeTexture(base, kind); side.repeat.set(w / (kind === 'wood' ? 0.6 : 0.27), 1);
@@ -323,64 +321,59 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         c.position.set(p[0], y + 0.06, p[1]); scene.add(c);
       });
     }
-    function win(x, y, z, w, h, facing) { // facing: 'n' (z=0) or 's' (z=BD)
+    const glassM = () => new THREE.MeshLambertMaterial({ color: 0xa8d4f0, emissive: 0x335577, emissiveIntensity: 0.25 });
+    function winX(z, y, x, w, h, facing) { // fenêtre dans un plan x constant : facing 'w' (x = 0, rue) ou 'e' (x = L, jardin)
+      const xx = facing === 'e' ? x + 0.04 : x - 0.04;
+      const f = new THREE.Mesh(new THREE.BoxGeometry(0.06, h + 0.12, w + 0.12), new THREE.MeshLambertMaterial({ color: 0x2b2f34 })); f.position.set(xx, y + h / 2, z + w / 2); scene.add(f);
+      const g = new THREE.Mesh(new THREE.BoxGeometry(0.04, h, w), glassM()); g.position.set(xx + (facing === 'e' ? 0.02 : -0.02), y + h / 2, z + w / 2); scene.add(g);
+    }
+    function winZ(x, y, z, w, h, facing) { // fenêtre dans un plan z constant : facing 'n' (z = 0, pignon ouest) ou 's' (z = BD)
       const zz = facing === 's' ? z + 0.04 : z - 0.04;
       const f = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, h + 0.12, 0.06), new THREE.MeshLambertMaterial({ color: 0x2b2f34 })); f.position.set(x + w / 2, y + h / 2, zz); scene.add(f);
-      const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.04), new THREE.MeshLambertMaterial({ color: 0xa8d4f0, emissive: 0x335577, emissiveIntensity: 0.25 })); g.position.set(x + w / 2, y + h / 2, zz + (facing === 's' ? 0.02 : -0.02)); scene.add(g);
+      const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.04), glassM()); g.position.set(x + w / 2, y + h / 2, zz + (facing === 's' ? 0.02 : -0.02)); scene.add(g);
     }
     function tag(text, x, y, z) { const l = label(text, 0.4); l.position.set(x, y, z); labels.add(l); }
-    // Sol, jardin.
-    const sol = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshLambertMaterial({ color: 0xcfd9c3 })); sol.rotation.x = -Math.PI / 2; sol.position.set(L / 2, -0.21, BD / 2); scene.add(sol);
-    const jardin = new THREE.Mesh(new THREE.PlaneGeometry(L + 6, 9), new THREE.MeshLambertMaterial({ color: 0x9ec28f })); jardin.rotation.x = -Math.PI / 2; jardin.position.set(L / 2, -0.19, BD + 4.5); scene.add(jardin);
+    // Sol, jardin côté est, plinthe.
+    const sol = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshLambertMaterial({ color: 0xcfd9c3 })); sol.rotation.x = -Math.PI / 2; sol.position.set(L / 2, -0.21, BD / 2); scene.add(sol);
+    const jardin = new THREE.Mesh(new THREE.PlaneGeometry(9, BD + 2), new THREE.MeshLambertMaterial({ color: 0x9ec28f })); jardin.rotation.x = -Math.PI / 2; jardin.position.set(L + 4.5, -0.19, BD / 2); scene.add(jardin);
     const plinthe = new THREE.Mesh(new THREE.BoxGeometry(L + 0.4, 0.4, BD + 0.4), new THREE.MeshLambertMaterial({ color: 0x8c8780 })); plinthe.position.set(L / 2, -0.2, BD / 2); scene.add(plinthe);
-    // Rez-de-chaussée : bardage bois vertical ; étage : containers acier peint graphite, ondulations apparentes.
-    for (let i = 0; i < N; i++) { module(0, 0, i * Wm, L, Hm, Wm, 0xb98b5a, 'wood'); module(0, Hm, i * Wm, L, Hm, Wm, 0x4a4f55, 'steel'); }
-    // Extension salle de sport : 2 containers 20' HC accolés, bardage bois, côté jardin.
-    module(L - 6.06, 0, BD, 6.06, 3.0, Wm, 0xb98b5a, 'wood'); module(L - 6.06, 0, BD + Wm, 6.06, 3.0, Wm, 0xb98b5a, 'wood');
-    // Fenêtres façade nord (rue) : entrée, bureau, cuisine ; étage : chambres.
-    win(1.0, 0.9, 0, 1.4, 1.2, 'n'); win(4.2, 0.9, 0, 1.2, 1.2, 'n'); win(9.6, 0.9, 0, 1.6, 1.2, 'n');
-    [0.8, 3.0, 5.2, 7.4].forEach(x => win(x, Hm + 0.9, 0, 1.2, 1.1, 'n')); win(9.8, Hm + 0.9, 0, 1.6, 1.1, 'n');
-    // Porte d'entrée et auvent bois.
-    const porte = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.1, 0.08), new THREE.MeshLambertMaterial({ color: 0x6b4a2b })); porte.position.set(6.5, 1.05, -0.04); scene.add(porte);
-    const auvent = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 1.4), new THREE.MeshLambertMaterial({ color: 0x9c7a4d })); auvent.position.set(6.5, 2.4, -0.7); scene.add(auvent);
-    tag('Entrée', 6.5, 3.1, -0.9);
-    // Façade sud (jardin) : baie du salon, salle à manger, chambre PMR ; étage : studios et chambres.
-    win(0.6, 0.3, BD, 3.0, 2.2, 's'); win(4.4, 0.9, BD, 1.6, 1.2, 's');
-    [0.6, 2.6].forEach(x => win(x, Hm + 0.9, BD, 1.6, 1.1, 's')); [5.0, 7.2, 9.4].forEach(x => win(x, Hm + 0.9, BD, 1.2, 1.1, 's'));
-    win(L - 5.2, 1.2, BD + 2 * Wm, 3.6, 1.2, 's');
-    // Pignons : fenêtre de l'espace étude et de la salle d'activités.
-    const pg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.2, 1.2), new THREE.MeshLambertMaterial({ color: 0xa8d4f0, emissive: 0x335577, emissiveIntensity: 0.25 })); pg.position.set(L + 0.02, Hm + 1.5, BD - 1.6); scene.add(pg);
+    // Dix containers 40' HC côte à côte, bardage bois vertical sur l'ensemble ; les deux modules des studios en acier peint pour marquer la zone de transition.
+    for (let i = 0; i < N; i++) { const steel = (i === 5 || i === 6); module(0, 0, i * Wm, L, Hm, Wm, steel ? 0x4a4f55 : 0xb98b5a, steel ? 'steel' : 'wood'); }
+    // Extension salle de sport : 2 containers 20' HC accolés côté jardin, bardage bois, hauteur 3 m.
+    module(L, 0, 4.6, 6.06, 3.0, Wm, 0xb98b5a, 'wood'); module(L, 0, 4.6 + Wm, 6.06, 3.0, Wm, 0xb98b5a, 'wood');
+    // Façade ouest (rue) : salon, salle à manger, cuisine, studios, studio du permanent.
+    winX(0.6, 0.3, 0, 3.0, 2.2, 'w'); winX(4.8, 0.9, 0, 1.6, 1.2, 'w'); winX(8.0, 0.9, 0, 1.2, 1.2, 'w');
+    winX(12.5, 0.9, 0, 1.6, 1.2, 'w'); winX(16.5, 0.9, 0, 1.6, 1.2, 'w'); winX(20.0, 0.9, 0, 1.2, 1.2, 'w');
+    // Façade est (jardin) : bureau, chambre d'apaisement, chambre PMR, chambres 2 à 5, espace étude ; baie de la salle de sport.
+    winX(0.6, 0.9, L, 1.2, 1.2, 'e'); winX(2.9, 1.5, L, 1.0, 0.6, 'e'); winX(9.7, 0.3, L, 1.4, 2.1, 'e');
+    [12.2, 14.9, 17.6, 20.3].forEach(z => winX(z, 0.3, L, 1.4, 2.1, 'e')); winX(22.6, 0.9, L, 1.2, 1.2, 'e');
+    winX(5.4, 0.9, L + 6.06, 3.2, 1.4, 'e');
+    // Pignon ouest (z = 0) : porte d'entrée dans le hall, auvent bois ; pignon est (z = BD) : fenêtre de la lingerie.
+    const porte = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.1, 0.08), new THREE.MeshLambertMaterial({ color: 0x6b4a2b })); porte.position.set(6.25, 1.05, -0.04); scene.add(porte);
+    const auvent = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 1.4), new THREE.MeshLambertMaterial({ color: 0x9c7a4d })); auvent.position.set(6.25, 2.4, -0.7); scene.add(auvent);
+    winZ(1.0, 0.9, 0, 1.2, 1.2, 'n'); winZ(8.5, 0.9, 0, 1.2, 1.2, 'n');
+    tag('Entrée', 6.25, 3.1, -0.9);
     // Toiture terrasse végétalisée avec acrotère, panneaux photovoltaïques, toiture terrasse de l'extension.
-    const rg = new THREE.Group(); flatRoof(rg, 0, 0, L, BD, 2 * Hm); scene.add(rg);
+    const rg = new THREE.Group(); flatRoof(rg, 0, 0, L, BD, Hm); scene.add(rg);
     for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) {
-      const pv = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 1.0), new THREE.MeshLambertMaterial({ color: 0x1e2a4a })); pv.rotation.x = -0.25;
-      pv.position.set(1.2 + i * 1.8, 2 * Hm + 0.6, 2.0 + r * 4.0); scene.add(pv);
+      const pv = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 1.6), new THREE.MeshLambertMaterial({ color: 0x1e2a4a })); pv.rotation.z = 0.25;
+      pv.position.set(3.0 + r * 6.0, Hm + 0.6, 2.0 + i * 3.6); scene.add(pv);
     }
-    const rx = new THREE.Group(); flatRoof(rx, L - 6.06, BD, 6.06, 2 * Wm, 3.0); scene.add(rx);
-    // Escalier extérieur de secours côté pignon ouest (issue de l'étage).
-    // Les marches montent depuis le sol, loin du pignon, vers le palier accolé à la porte de l'étage.
-    const steelM = new THREE.MeshLambertMaterial({ color: 0x2b2f34 });
-    for (let s = 0; s < 14; s++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 1.0), steelM); st.position.set(-1.3 - (13 - s) * 0.26, 0.2 + s * 0.2, 2.0); scene.add(st); }
-    const palier = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 1.2), steelM); palier.position.set(-0.7, Hm + 0.1, 2.0); scene.add(palier);
-    [[-1.3, -4.9, 0.2, 2.8], [-0.1, -1.3, Hm + 0.1, Hm + 0.1]].forEach(a => { // mains courantes
-      [1.5, 2.5].forEach(zz => { const len = Math.hypot(a[0] - a[1], a[3] - a[2]); const r = new THREE.Mesh(new THREE.BoxGeometry(len, 0.04, 0.04), steelM); r.position.set((a[0] + a[1]) / 2, (a[2] + a[3]) / 2 + 1.0, zz); r.rotation.z = Math.atan2(a[3] - a[2], a[0] - a[1]); scene.add(r); });
-    });
-    const porteSecours = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.1, 0.9), new THREE.MeshLambertMaterial({ color: 0x6b4a2b })); porteSecours.position.set(-0.04, Hm + 1.05, 2.0); scene.add(porteSecours);
+    const rx = new THREE.Group(); flatRoof(rx, L, 4.6, 6.06, 2 * Wm, 3.0); scene.add(rx);
     // Étiquettes.
-    tag('Rez-de-chaussée : 5 containers 40’ HC, bardage bois vertical', L / 2, 1.5, BD + 0.9);
-    tag('Étage : 5 containers 40’ HC, acier ondulé peint graphite', L / 2, Hm + 2.2, BD + 0.9);
-    tag('Toiture terrasse végétalisée, acrotère 60 cm, 12 panneaux photovoltaïques', L / 2, 2 * Hm + 1.6, BD / 2);
-    tag('Extension salle de sport : 2 containers 20’ HC, hauteur 3 m', L - 3.0, 3.9, BD + Wm);
-    tag('Escalier de secours', -2.2, Hm + 0.9, 2.0);
-    tag('Façade sud sur jardin : baie vitrée du salon', 2.1, 2.9, BD + 0.6);
-    return { scene, target: new THREE.Vector3(L / 2, 2.6, BD / 2), theta: 2.5, phi: 1.1, dist: 30 };
+    tag('Plain-pied : 10 containers 40’ HC côte à côte, bardage bois vertical', L / 2, Hm + 1.8, BD / 2);
+    tag('Studios de transition : modules en acier ondulé peint graphite', -1.2, 1.9, 14.6);
+    tag('Toiture terrasse végétalisée, acrotère 60 cm, 12 panneaux photovoltaïques', L / 2, Hm + 2.8, 7);
+    tag('Extension salle de sport : 2 containers 20’ HC, hauteur 3 m', L + 3.0, 3.9, 7.0);
+    tag('Façade est sur jardin : chaque chambre a sa porte-fenêtre', L + 1.2, 2.9, 17.5);
+    return { scene, target: new THREE.Vector3(L / 2, 1.4, BD / 2), theta: 2.2, phi: 1.1, dist: 34 };
   }
 
   const views = {
-    maison: { scene: house, target: new THREE.Vector3(cx, 2.4, cz), theta: -0.7, phi: 1.05, dist: 28, info: '<b>Emprise 16 × 9,5 m</b> · RDC 150 m² + extension 30 m², étage 150 m² · 5 chambres avec salle d’eau + 2 studios autonomes' },
+    maison: { scene: house, target: new THREE.Vector3(cx, 1.2, cz + 1), theta: -0.6, phi: 1.0, dist: 34, info: '<b>Plain-pied 24,3 × 12,2 m</b> · 300 m² + extension 30 m² · zone collective à l’ouest, zone hébergement à l’est · 5 chambres avec salle d’eau + 2 studios autonomes' },
     chambre: Object.assign(interior('chambre'), { info: '<b>Chambre type 14 m²</b> · salle d’eau privative 3,5 m² (douche, lavabo, WC) · lit 90, bureau, armoire, fauteuil · fenêtre sur jardin' }),
     studio: Object.assign(interior('studio'), { info: '<b>Studio autonome 22 m²</b> · kitchenette 2,4 m (2 plaques, évier, réfrigérateur), salle d’eau + WC, table 2 places, canapé, lit 90, bureau' }),
-    facade: Object.assign(facadeScene(), { info: '<b>Enveloppe</b> · 10 containers 40’ HC + 2 × 20’ HC · bardage bois au rez-de-chaussée, acier peint à l’étage · toiture terrasse végétalisée avec 12 panneaux photovoltaïques' })
+    facade: Object.assign(facadeScene(), { info: '<b>Enveloppe de plain-pied</b> · 10 containers 40’ HC côte à côte + 2 × 20’ HC · bardage bois, acier peint sur les studios · toiture terrasse végétalisée avec 12 panneaux photovoltaïques' })
   };
   Object.values(views).forEach(v => v.home = { theta: v.theta, phi: v.phi, dist: v.dist });
   let current = 'maison';
@@ -415,12 +408,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   window.addEventListener('resize', resize);
   if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', resize);
 
-  const st = { rdc: true, etage: true, toit: false, eclate: false, labels: true };
+  const st = { rdc: true, toit: false, labels: true };
   function toggle(id, key) {
     const b = document.getElementById(id);
     b.addEventListener('click', () => { st[key] = !st[key]; b.setAttribute('aria-pressed', String(st[key])); apply(); });
   }
-  toggle('b-rdc', 'rdc'); toggle('b-etage', 'etage'); toggle('b-toit', 'toit'); toggle('b-eclate', 'eclate'); toggle('b-labels', 'labels');
+  toggle('b-rdc', 'rdc'); toggle('b-toit', 'toit'); toggle('b-labels', 'labels');
   document.getElementById('b-reset').addEventListener('click', () => { const v = views[current]; v.theta = v.home.theta; v.phi = v.home.phi; v.dist = v.home.dist; });
   ['maison', 'chambre', 'studio', 'facade'].forEach(k => {
     document.getElementById('t-' + k).addEventListener('click', () => {
@@ -429,20 +422,17 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       apply();
     });
   });
-  let etageY = H + 0.3;
   function apply() {
-    gRdc.visible = st.rdc; gEtage.visible = st.etage; roof.visible = st.toit;
-    gRdc.getObjectByName('labels').visible = st.labels; gEtage.getObjectByName('labels').visible = st.labels; gl.visible = st.labels;
+    gRdc.visible = st.rdc; roof.visible = st.toit;
+    gRdc.getObjectByName('labels').visible = st.labels; gl.visible = st.labels;
     ['chambre', 'studio', 'facade'].forEach(k => views[k].scene.getObjectByName('labels').visible = st.labels);
     document.getElementById('g-maison').hidden = current !== 'maison';
     document.getElementById('legend-maison').hidden = current !== 'maison';
     document.getElementById('legend-interieur').hidden = !(current === 'chambre' || current === 'studio');
     document.getElementById('legend-facade').hidden = current !== 'facade';
-    document.getElementById('info').innerHTML = (current === 'maison' && st.eclate) ? '<b>Vue éclatée</b> · l’étage est soulevé pour lire les deux niveaux ensemble' : views[current].info;
+    document.getElementById('info').innerHTML = views[current].info;
   }
   function frame() {
-    const goal = st.eclate ? H + 3.5 : H + 0.3;
-    etageY += (goal - etageY) * 0.12; gEtage.position.y = etageY; roof.position.y = etageY + H + 0.15;
     place(); renderer.render(views[current].scene, camera); requestAnimationFrame(frame);
   }
   resize(); apply(); frame();
