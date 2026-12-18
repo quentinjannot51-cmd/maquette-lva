@@ -43,10 +43,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <button id="t-site" role="tab" aria-selected="false">Terrain et façades</button>
     </div>
     <div class="group" id="g-maison" role="group" aria-label="Niveaux">
-      <button id="b-rdc" aria-pressed="true">Rez-de-chaussée</button>
-      <button id="b-etage" aria-pressed="true">Étage</button>
+      <button id="b-rdc" aria-pressed="true">Pièces</button>
       <button id="b-toit" aria-pressed="false">Toiture</button>
-      <button id="b-eclate" aria-pressed="false">Vue éclatée</button>
     </div>
     <div class="group" role="group" aria-label="Affichage">
       <button id="b-labels" aria-pressed="true">Étiquettes</button>
@@ -107,26 +105,23 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   const edgeMat = new THREE.LineBasicMaterial({ color: 0x3a3f46 });
 
   /* ---------- Scène 1 : la maison, pièce par pièce (mètres) ---------- */
-  const H = 2.6, W = 16, D = 10;
+  const H = 2.6, W = 24.7, D = 12; // maison de plain-pied, 24,7 × 12 m = 296 m²
   const C = { ch: 0x8fb3e8, col: 0xe9c27a, san: 0x9fd3c7, circ: 0xc9c3b6, eq: 0xb79be0 };
   const rdc = [
-    ['Pièce de vie ouverte sur la cuisine 55 m²', 0, 0, 8.1, 6.8, C.col],
-    ['Petit salon à l’écart 15 m²', 8.1, 0, 2.2, 6.8, C.col],
-    ['Hall et escalier 14 m²', 10.3, 0, 2.0, 6.8, C.circ],
-    ['Bureau et chambre de veille 20 m²', 12.3, 0, 3.7, 5.4, C.eq],
-    ['WC 2 m²', 12.3, 5.4, 1.3, 1.4, C.san], ['Technique 3 m²', 13.6, 5.4, 2.4, 1.4, C.circ],
-    ['Chambre 1 PMR 14 m²', 0, 6.8, 4.4, 3.2, C.ch],
-    ['Salle d’eau PMR 8 m²', 4.4, 6.8, 2.5, 3.2, C.san],
-    ['Buanderie et lingerie 12 m²', 6.9, 6.8, 3.8, 3.2, C.circ],
-    ['Dégagement, accès jardin 17 m²', 10.7, 6.8, 5.3, 3.2, C.circ]
-  ];
-  const etage = [
-    ['Chambre 2 · 13 m²', 0, 0, 3.2, 4.2, C.ch], ['Chambre 3 · 12 m²', 3.2, 0, 3.0, 4.2, C.ch], ['Chambre 4 · 12 m²', 6.2, 0, 3.0, 4.2, C.ch],
-    ['Palier et escalier 14 m²', 9.2, 0, 3.4, 4.2, C.circ], ['Chambre 5 · 14 m²', 12.6, 0, 3.4, 4.2, C.ch],
-    ['Dégagement 22 m²', 0, 4.2, 16, 1.4, C.circ],
-    ['Chambre 6 · 13 m²', 0, 5.6, 3.0, 4.4, C.ch], ['Chambre 7 · 13 m²', 3.0, 5.6, 3.0, 4.4, C.ch],
-    ['Salle d’eau 9 m²', 6.0, 5.6, 2.4, 4.4, C.san], ['WC 3 m²', 8.4, 5.6, 1.2, 4.4, C.san],
-    ['Placards 9 m²', 9.6, 5.6, 2.0, 4.4, C.circ], ['Combles de rangement 19 m²', 11.6, 5.6, 4.4, 4.4, C.circ]
+    ['Pièce de vie ouverte sur la cuisine 55 m²', 0, 0, 8.2, 6.7, C.col],
+    ['Petit salon à l’écart 15 m²', 8.2, 0, 2.3, 6.7, C.col],
+    ['Hall d’entrée 13 m²', 10.5, 0, 2.0, 6.7, C.circ],
+    ['WC 3 m²', 12.5, 0, 1.0, 2.5, C.san], ['Technique 4 m²', 12.5, 2.5, 1.0, 4.2, C.circ],
+    ['Bureau et chambre de veille 20 m²', 13.5, 0, 3.8, 5.2, C.eq],
+    ['Chambre 2 · 14 m²', 17.3, 0, 2.7, 5.2, C.ch], ['Chambre 3 · 14 m²', 20.0, 0, 2.7, 5.2, C.ch], ['Chambre 4 · 11 m²', 22.7, 0, 2.0, 5.2, C.ch],
+    ['Dégagement des chambres 17 m²', 13.5, 5.2, 11.2, 1.5, C.circ],
+    ['Chambre 1 PMR 14 m²', 0, 6.7, 2.7, 5.3, C.ch],
+    ['Salle d’eau PMR 8 m²', 2.7, 6.7, 1.5, 5.3, C.san],
+    ['Buanderie et lingerie 12 m²', 4.2, 6.7, 2.3, 5.3, C.circ],
+    ['Salle d’eau 9 m²', 6.5, 6.7, 1.7, 5.3, C.san], ['WC 3 m²', 8.2, 6.7, 0.7, 5.3, C.san],
+    ['Dégagement, vestiaire, accès jardin 24 m²', 8.9, 6.7, 4.6, 5.3, C.circ],
+    ['Chambre 5 · 14 m²', 13.5, 6.7, 2.7, 5.3, C.ch], ['Chambre 6 · 14 m²', 16.2, 6.7, 2.7, 5.3, C.ch], ['Chambre 7 · 14 m²', 18.9, 6.7, 2.7, 5.3, C.ch],
+    ['Placards, cellier et rangement 16 m²', 21.6, 6.7, 3.1, 5.3, C.circ]
   ];
   function floorGroup(rooms) {
     const g = new THREE.Group();
@@ -138,7 +133,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w - 0.12, H, d - 0.12), new THREE.MeshLambertMaterial({ color: col, transparent: true, opacity: 0.5 }));
       mesh.position.set(x + w / 2, H / 2, z + d / 2); g.add(mesh);
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), edgeMat); edges.position.copy(mesh.position); g.add(edges);
-      const lb = label(name, w < 1.5 ? 0.3 : 0.42); lb.position.set(mesh.position.x, H + 0.25, mesh.position.z); labels.add(lb);
+      const lb = label(name, w < 1.2 ? 0.28 : 0.42); lb.position.set(mesh.position.x, H + 0.25, mesh.position.z); labels.add(lb);
     });
     g.add(labels); return g;
   }
@@ -153,9 +148,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     return g;
   }
   const house = new THREE.Scene(); lit(house);
-  const gRdc = floorGroup(rdc), gEtage = floorGroup(etage); gEtage.position.y = H + 0.3;
-  house.add(gRdc, gEtage);
-  const roof = gableRoof(W, D, 3.2, 0xa0522d); roof.visible = false; house.add(roof);
+  const gRdc = floorGroup(rdc); house.add(gRdc);
+  const roof = gableRoof(W, D, 3.0, 0xa0522d); roof.position.y = H + 0.15; roof.visible = false; house.add(roof);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshLambertMaterial({ color: 0xcfd9c3 })); ground.rotation.x = -Math.PI / 2; ground.position.set(W / 2, -0.21, D / 2); house.add(ground);
   const garden = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.3, 7), new THREE.MeshLambertMaterial({ color: 0x9ec28f })); garden.rotation.x = -Math.PI / 2; garden.position.set(W / 2, -0.19, D + 3.5); house.add(garden);
   const gl = label('Jardin clos, côté sud'); gl.position.set(W / 2, 0.4, D + 2.5); house.add(gl);
@@ -191,7 +185,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     blk(0, 0.1, 0.6, 1.0, 2.0, F.wood); tag('Armoire', 0.3, 0.6, 2.2);
     blk(2.3, 0.1, 0.9, 0.25, 0.9, F.wood, 1.2); tag('Étagère', 2.75, 0.2, 2.3);
     blk(0.2, 1.6, 0.6, 0.6, 0.45, F.textile); tag('Fauteuil', 0.5, 1.9, 0.8);
-    tag('Chambre type 13 m² · 3,2 × 4,2 m · salle d’eau partagée sur le palier', Wx / 2, Dz / 2, 2.9);
+    tag('Chambre type 13 m² · 3,2 × 4,2 m · salle d’eau partagée à proximité', Wx / 2, Dz / 2, 2.9);
     return { scene, target: new THREE.Vector3(Wx / 2, 0.6, Dz / 2), theta: 0.55, phi: 0.95, dist: 7.5 };
   }
   function ecart() {
@@ -248,32 +242,34 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     const allee = new THREE.Mesh(new THREE.PlaneGeometry(4, 10), new THREE.MeshLambertMaterial({ color: 0xd9cfbd })); allee.rotation.x = -Math.PI / 2; allee.position.set(20, -0.18, 5); scene.add(allee);
     tag('Portail et allée depuis la rue', 20, 1.2, 0.5);
     // Maison traditionnelle 16 × 10 m, deux niveaux, enduit clair, toiture tuiles ; implantée à x 12..28, z 10..20.
-    const hx = 12, hz = 10;
-    box(hx, 0, hz, W, 2 * H + 0.4, D, 0xe8dcc8);
-    const r = gableRoof(W, D, 3.4, 0xa0522d); r.position.set(hx, 2 * H + 0.4, hz); scene.add(r);
+    const hx = 10, hz = 12;
+    box(hx, 0, hz, W, H + 0.4, D, 0xe8dcc8);
+    const r = gableRoof(W, D, 3.2, 0xa0522d); r.position.set(hx, H + 0.4, hz); scene.add(r);
     const plinthe = box(hx - 0.1, -0.2, hz - 0.1, W + 0.2, 0.5, D + 0.2, 0x8c8780);
     // Façade nord (rue) : pièce de vie, petit salon, porte, bureau ; étage chambres.
-    winZ(hx + 1.0, 0.9, hz, 1.6, 1.3, 'n'); winZ(hx + 4.0, 0.9, hz, 1.6, 1.3, 'n'); winZ(hx + 8.6, 0.9, hz, 1.2, 1.3, 'n'); winZ(hx + 13.2, 0.9, hz, 1.4, 1.3, 'n');
-    const porte = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.1, 0.08), new THREE.MeshLambertMaterial({ color: 0x6b4a2b })); porte.position.set(hx + 11.3, 1.05, hz - 0.04); scene.add(porte);
-    const auvent = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 1.2), new THREE.MeshLambertMaterial({ color: 0xa0522d })); auvent.position.set(hx + 11.3, 2.4, hz - 0.6); scene.add(auvent);
-    [1.0, 4.0, 7.0, 13.2].forEach(x => winZ(hx + x, H + 1.2, hz, 1.2, 1.2, 'n')); winZ(hx + 10.2, H + 1.2, hz, 1.0, 1.2, 'n');
+    // Façade nord (rue) : pièce de vie, petit salon, porte d'entrée dans le hall, bureau, chambres 2 à 4.
+    winZ(hx + 1.0, 0.9, hz, 1.6, 1.3, 'n'); winZ(hx + 4.6, 0.9, hz, 1.6, 1.3, 'n'); winZ(hx + 8.8, 0.9, hz, 1.2, 1.3, 'n'); winZ(hx + 14.4, 0.9, hz, 1.4, 1.3, 'n');
+    [18.0, 20.7, 23.0].forEach(x => winZ(hx + x, 0.9, hz, 1.2, 1.3, 'n'));
+    const porte = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.1, 0.08), new THREE.MeshLambertMaterial({ color: 0x6b4a2b })); porte.position.set(hx + 11.5, 1.05, hz - 0.04); scene.add(porte);
+    const auvent = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 1.2), new THREE.MeshLambertMaterial({ color: 0xa0522d })); auvent.position.set(hx + 11.5, 2.4, hz - 0.6); scene.add(auvent);
     // Façade sud (jardin) : baie de la pièce de vie, chambre PMR, dégagement ; étage chambres 6-7, salle d'eau.
-    winZ(hx + 1.0, 0.3, hz + D, 2.6, 2.2, 's'); winZ(hx + 5.0, 0.9, hz + D, 1.2, 1.3, 's'); winZ(hx + 8.0, 0.9, hz + D, 1.0, 1.0, 's'); winZ(hx + 12.0, 0.3, hz + D, 1.6, 2.2, 's');
-    [1.0, 4.0].forEach(x => winZ(hx + x, H + 1.2, hz + D, 1.2, 1.2, 's')); winZ(hx + 6.8, H + 1.4, hz + D, 0.8, 0.8, 's'); winZ(hx + 12.5, H + 1.2, hz + D, 1.2, 1.2, 's');
-    // Pignons.
-    winX(hz + 2.0, 0.9, hx, 1.2, 1.3, 'w'); winX(hz + 6.5, H + 1.2, hx, 1.0, 1.0, 'w'); winX(hz + 2.0, 0.9, hx + W, 1.2, 1.3, 'e'); winX(hz + 5.5, H + 1.2, hx + W, 1.0, 1.0, 'e');
-    const terrasse = new THREE.Mesh(new THREE.PlaneGeometry(10, 4), new THREE.MeshLambertMaterial({ color: 0xd9cfbd })); terrasse.rotation.x = -Math.PI / 2; terrasse.position.set(hx + 6, -0.18, hz + D + 2); scene.add(terrasse);
-    tag('Maison 300 m² sur deux niveaux : 7 chambres, pièce de vie 55 m², petit salon, bureau et chambre de veille', hx + W / 2, 2 * H + 4.6, hz + D / 2);
-    tag('Terrasse côté jardin', hx + 6, 0.8, hz + D + 2);
+    // Façade sud (jardin) : chambre PMR, buanderie, salle d'eau, porte-fenêtre du dégagement, chambres 5 à 7.
+    winZ(hx + 0.8, 0.3, hz + D, 1.2, 2.1, 's'); winZ(hx + 4.8, 0.9, hz + D, 1.0, 1.0, 's'); winZ(hx + 7.0, 1.4, hz + D, 0.8, 0.8, 's'); winZ(hx + 10.2, 0.3, hz + D, 2.0, 2.2, 's');
+    [14.2, 16.9, 19.6].forEach(x => winZ(hx + x, 0.3, hz + D, 1.2, 2.1, 's'));
+    // Pignons : baie de la pièce de vie à l'ouest, chambre 4 à l'est.
+    winX(hz + 1.5, 0.3, hx, 3.0, 2.2, 'w'); winX(hz + 2.0, 0.9, hx + W, 1.2, 1.3, 'e');
+    const terrasse = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), new THREE.MeshLambertMaterial({ color: 0xd9cfbd })); terrasse.rotation.x = -Math.PI / 2; terrasse.position.set(hx - 4.5, -0.18, hz + 4); scene.add(terrasse);
+    tag('Maison de plain-pied 300 m² : 7 chambres, pièce de vie 55 m², petit salon, bureau et chambre de veille', hx + W / 2, H + 4.6, hz + D / 2);
+    tag('Terrasse devant la baie de la pièce de vie', hx - 4.5, 0.8, hz + 4);
     // Annexe : studio de repli « l'Écart » 25 m² (5 × 5), entrée propre, à ~15 m de la maison.
-    const ax = 34, az = 14;
+    const ax = 41, az = 14;
     box(ax, 0, az, 5, 2.7, 5, 0xd9cfe8);
     const ar = gableRoof(5, 5, 1.6, 0xa0522d); ar.position.set(ax, 2.7, az); scene.add(ar);
     winZ(ax + 0.8, 0.9, az, 1.2, 1.1, 'n'); winZ(ax + 1.5, 0.9, az + 5, 1.4, 1.1, 's');
     const pa = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.08), new THREE.MeshLambertMaterial({ color: 0x6b4a2b })); pa.position.set(ax + 3.4, 1.05, az - 0.04); scene.add(pa);
-    const chemin = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.6), new THREE.MeshLambertMaterial({ color: 0xd9cfbd })); chemin.rotation.x = -Math.PI / 2; chemin.position.set(31, -0.18, az + 2.5); scene.add(chemin);
+    const chemin = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.6), new THREE.MeshLambertMaterial({ color: 0xd9cfbd })); chemin.rotation.x = -Math.PI / 2; chemin.position.set(38.8, -0.18, az + 2.5); scene.add(chemin);
     tag('Annexe : studio de repli « l’Écart » 25 m², entrée indépendante, coin cuisine, salle d’eau', ax + 2.5, 5.2, az + 2.5);
-    tag('Cheminement accessible, moins de 30 m', 31, 0.8, az + 2.5);
+    tag('Cheminement accessible, moins de 30 m', 38.8, 0.8, az + 2.5);
     // Abri d'atelier 40 m² couverts (8 × 5), ouvert sur un côté, atelier bois ; basse-cour et potager.
     const bx = 8, bz = 28;
     const toitAbri = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.15, 5.4), new THREE.MeshLambertMaterial({ color: 0x9c7a4d })); toitAbri.position.set(bx + 4, 2.8, bz + 2.5); toitAbri.rotation.x = -0.12; scene.add(toitAbri);
@@ -299,8 +295,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   }
 
   const views = {
-    maison: { scene: house, target: new THREE.Vector3(W / 2, 2.4, D / 2 + 1), theta: -0.6, phi: 1.05, dist: 26, info: '<b>Maison traditionnelle 16 × 10 m</b> · environ 300 m² sur deux niveaux · 7 chambres de 11 à 14 m² dont une PMR au rez-de-chaussée · pièce de vie 55 m² ouverte sur la cuisine' },
-    chambre: Object.assign(chambre(), { info: '<b>Chambre type 13 m²</b> · individuelle, fermant à clé, personnalisable · lit 90, bureau, armoire, étagère, fauteuil · salle d’eau partagée sur le palier' }),
+    maison: { scene: house, target: new THREE.Vector3(W / 2, 1.2, D / 2 + 1), theta: -0.6, phi: 1.0, dist: 34, info: '<b>Maison traditionnelle de plain-pied 24,7 × 12 m</b> · environ 300 m² · 7 chambres de 11 à 14 m² dont une PMR · pièce de vie 55 m² ouverte sur la cuisine · deux salles d’eau et un WC' },
+    chambre: Object.assign(chambre(), { info: '<b>Chambre type 13 m²</b> · individuelle, fermant à clé, personnalisable · lit 90, bureau, armoire, étagère, fauteuil · salle d’eau partagée à proximité' }),
     ecart: Object.assign(ecart(), { info: '<b>Studio de repli « l’Écart » 25 m²</b> · annexe indépendante à moins de 30 m : entrée propre, coin cuisine, salle d’eau, lit, table, canapé, bureau' }),
     site: Object.assign(siteScene(), { info: '<b>Terrain clos 1 500 à 2 500 m²</b> · maison traditionnelle et son annexe, abri d’atelier bois 40 m², basse-cour, potager, terrasse côté jardin' })
   };
@@ -337,26 +333,23 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   window.addEventListener('resize', resize);
   if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', resize);
 
-  const st = { rdc: true, etage: true, toit: false, eclate: false, labels: true };
+  const st = { rdc: true, toit: false, labels: true };
   function toggle(id, key) { const b = document.getElementById(id); b.addEventListener('click', () => { st[key] = !st[key]; b.setAttribute('aria-pressed', String(st[key])); apply(); }); }
-  toggle('b-rdc', 'rdc'); toggle('b-etage', 'etage'); toggle('b-toit', 'toit'); toggle('b-eclate', 'eclate'); toggle('b-labels', 'labels');
+  toggle('b-rdc', 'rdc'); toggle('b-toit', 'toit'); toggle('b-labels', 'labels');
   document.getElementById('b-reset').addEventListener('click', () => { const v = views[current]; v.theta = v.home.theta; v.phi = v.home.phi; v.dist = v.home.dist; });
   const tabs = ['maison', 'chambre', 'ecart', 'site'];
   tabs.forEach(k => document.getElementById('t-' + k).addEventListener('click', () => { current = k; tabs.forEach(o => document.getElementById('t-' + o).setAttribute('aria-selected', String(o === k))); apply(); }));
-  let etageY = H + 0.3;
   function apply() {
-    gRdc.visible = st.rdc; gEtage.visible = st.etage; roof.visible = st.toit;
-    gRdc.getObjectByName('labels').visible = st.labels; gEtage.getObjectByName('labels').visible = st.labels; gl.visible = st.labels;
+    gRdc.visible = st.rdc; roof.visible = st.toit;
+    gRdc.getObjectByName('labels').visible = st.labels; gl.visible = st.labels;
     ['chambre', 'ecart', 'site'].forEach(k => views[k].scene.getObjectByName('labels').visible = st.labels);
     document.getElementById('g-maison').hidden = current !== 'maison';
     document.getElementById('legend-maison').hidden = current !== 'maison';
     document.getElementById('legend-interieur').hidden = !(current === 'chambre' || current === 'ecart');
     document.getElementById('legend-site').hidden = current !== 'site';
-    document.getElementById('info').innerHTML = (current === 'maison' && st.eclate) ? '<b>Vue éclatée</b> · l’étage est soulevé pour lire les deux niveaux ensemble' : views[current].info;
+    document.getElementById('info').innerHTML = views[current].info;
   }
   function frame() {
-    const goal = st.eclate ? H + 3.5 : H + 0.3;
-    etageY += (goal - etageY) * 0.12; gEtage.position.y = etageY; roof.position.y = etageY + H + 0.15;
     place(); renderer.render(views[current].scene, camera); requestAnimationFrame(frame);
   }
   resize(); apply(); frame();
